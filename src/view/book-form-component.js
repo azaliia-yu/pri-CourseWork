@@ -1,8 +1,18 @@
 import {createElement} from '../framework/render.js';
 import { BookStatus, BookStatusTitle } from '../const.js';
 
+const AVAILABLE_COVERS = [
+  'images/covers/default-cover.jpg',
+  'images/covers/cover1.jpg',
+  'images/covers/cover2.jpg',
+  'images/covers/cover3.jpg',
+  'images/covers/cover4.jpg',
+  'images/covers/cover5.jpg',
+  'images/covers/cover6.jpg'
+];
+
 function createBookFormComponentTemplate(book = null, isEditing = false) {
-  const { title = '', author = '', rating = 3, status = BookStatus.WANT_TO_READ, notes = '', cover = 'images/cover1.png' } = book || {};
+  const { title = '', author = '', rating = 3, status = BookStatus.WANT_TO_READ, cover = AVAILABLE_COVERS[0] } = book || {};
 
   return `
     <div class="book-form-modal">
@@ -39,14 +49,19 @@ function createBookFormComponentTemplate(book = null, isEditing = false) {
         </div>
 
         <div class="form-group">
-          <label for="book-cover">Обложка</label>
-          <input type="text" id="book-cover" name="cover" value="${cover}" placeholder="URL обложки">
+          <label>Выберите обложку</label>
+          <div class="cover-selection">
+            ${AVAILABLE_COVERS.map((coverPath, index) => `
+              <label class="cover-option ${cover === coverPath ? 'selected' : ''}">
+                <input type="radio" name="cover" value="${coverPath}" ${cover === coverPath ? 'checked' : ''}>
+                <img src="${coverPath}" alt="Обложка ${index + 1}" class="cover-preview">
+                <span class="cover-check">✓</span>
+              </label>
+            `).join('')}
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="book-notes">Заметки</label>
-          <textarea id="book-notes" name="notes" rows="3" placeholder="Ваши заметки о книге...">${notes}</textarea>
-        </div>
+        <!-- УБРАНО ПОЛЕ ЗАМЕТОК - они теперь в отдельном окне -->
 
         <div class="form-buttons">
           <button type="submit" class="btn btn-primary">
@@ -78,12 +93,12 @@ export default class BookFormComponent {
     return this.element;
   }
 
-removeElement() {
-  if (this.element) {
-    this.element.remove();
-    this.element = null;
+  removeElement() {
+    if (this.element) {
+      this.element.remove();
+      this.element = null;
+    }
   }
-}
 
   setFormSubmitHandler(callback) {
     if (!this.element) return;
@@ -98,11 +113,24 @@ removeElement() {
         author: formData.get('author'),
         rating: parseInt(formData.get('rating')),
         status: formData.get('status'),
-        cover: formData.get('cover') || 'images/cover1.png',
-        notes: formData.get('notes')
+        cover: formData.get('cover')
       };
 
       callback(bookData, this.book?.id);
+    });
+
+    this.#setupCoverSelection();
+  }
+
+  #setupCoverSelection() {
+    const coverOptions = this.element.querySelectorAll('.cover-option');
+    coverOptions.forEach(option => {
+      option.addEventListener('click', (e) => {
+        coverOptions.forEach(opt => opt.classList.remove('selected'));
+        option.classList.add('selected');
+        const radio = option.querySelector('input[type="radio"]');
+        radio.checked = true;
+      });
     });
   }
 
@@ -115,7 +143,6 @@ removeElement() {
       callback();
     });
 
-    // Также закрываем по клику на фон
     const modal = this.element.querySelector('.book-form-modal');
     modal.addEventListener('click', (evt) => {
       if (evt.target === modal) {

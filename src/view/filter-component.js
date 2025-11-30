@@ -89,7 +89,6 @@ removeElement() {
     });
 
     clearBtn.addEventListener('click', () => {
-      // Сброс значений фильтров
       this.element.querySelector('#filter-title').value = '';
       this.element.querySelector('#filter-author').value = '';
       this.element.querySelector('#filter-rating').value = '';
@@ -97,7 +96,6 @@ removeElement() {
       callback({});
     });
 
-    // Добавляем обработчики на Enter в полях ввода
     const inputs = this.element.querySelectorAll('input');
     inputs.forEach(input => {
       input.addEventListener('keypress', (evt) => {

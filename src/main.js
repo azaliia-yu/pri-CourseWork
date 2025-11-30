@@ -5,7 +5,6 @@ import BooksApiService from './books-api-service.js';
 const bodyContainer = document.querySelector('.board-app');
 const pageContainer = document.querySelector('.page');
 
-// ЗАМЕНИТЕ НА ВАШ РЕАЛЬНЫЙ URL С MOCKAPI
 const END_POINT = "https://6927167226e7e41498fceb75.mockapi.io";
 console.log('Инициализация приложения с endpoint:', END_POINT);
 
@@ -20,7 +19,6 @@ const appPresenter = new AppPresenter({
   appContainer: pageContainer
 });
 
-// Обработка глобальных ошибок
 window.addEventListener('error', (event) => {
   console.error('Глобальная ошибка:', event.error);
 });

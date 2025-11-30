@@ -4,6 +4,8 @@ import HeaderComponent from '../view/header-component.js';
 import LoadingComponent from '../view/loading-component.js';
 import {render} from '../framework/render.js';
 import { UpdateType } from '../const.js';
+import BookNotesPresenter from './book-notes-presenter.js'; 
+
 
 export default class AppPresenter {
   #bookModel = null;
@@ -14,6 +16,7 @@ export default class AppPresenter {
   #loadingComponent = null;
   #currentSearchQuery = '';
   #currentSortType = '';
+  #bookNotesPresenter = null;
 
   constructor({bookModel, appContainer}) {
     this.#bookModel = bookModel;
@@ -89,8 +92,7 @@ export default class AppPresenter {
     this.#headerComponent.setResetHandler(this.#handleResetFilters.bind(this));
   }
 
-  #renderBooksBoard() {
-    // Очищаем предыдущую доску если она существует
+#renderBooksBoard() {
     const existingBoard = this.#appContainer.querySelector('.taskboard');
     if (existingBoard) {
       existingBoard.remove();
@@ -104,10 +106,44 @@ export default class AppPresenter {
       bookModel: this.#bookModel,
       boardContainer: boardContainer,
       onEditClick: this.#handleEditClick.bind(this),
-      onDeleteClick: this.#handleDeleteClick.bind(this)
+      onDeleteClick: this.#handleDeleteClick.bind(this),
+      onNotesClick: this.#handleNotesClick.bind(this) 
     });
 
     this.#booksBoardPresenter.init(this.#currentSearchQuery, this.#currentSortType);
+  }
+
+  #handleNotesClick(bookId) {
+    const book = this.#bookModel.getBookById(bookId);
+    if (book) {
+      this.#showBookNotes(book);
+    }
+  }
+
+#showBookNotes(book) {
+  const existingNotes = this.#appContainer.querySelector('.book-notes-modal');
+  if (existingNotes) {
+    existingNotes.remove();
+  }
+
+  if (this.#bookNotesPresenter) {
+    this.#bookNotesPresenter.destroy();
+    this.#bookNotesPresenter = null;
+  }
+
+  const notesContainer = document.createElement('div');
+  this.#appContainer.appendChild(notesContainer);
+
+  this.#bookNotesPresenter = new BookNotesPresenter({
+    bookModel: this.#bookModel,
+    notesContainer: notesContainer,
+    onNotesClose: this.#handleNotesClose.bind(this)
+  });
+
+  this.#bookNotesPresenter.init(book);
+}
+
+  #handleNotesClose() {
   }
 
   #handleSearch(searchQuery) {
@@ -156,7 +192,6 @@ export default class AppPresenter {
   }
 
   #showBookForm(book = null) {
-    // Удаляем существующую форму если есть
     const existingForm = this.#appContainer.querySelector('.book-form-modal');
     if (existingForm) {
       existingForm.remove();

@@ -32,3 +32,9 @@ export const FilterType = {
   BY_STATUS: 'status',
   BY_TITLE: 'title'
 };
+
+export const NoteAction = {
+  ADD_NOTE: 'ADD_NOTE',
+  UPDATE_NOTE: 'UPDATE_NOTE', 
+  DELETE_NOTE: 'DELETE_NOTE'
+};

@@ -9,14 +9,16 @@ export default class BooksBoardPresenter {
   #books = [];
   #onEditClick = null;
   #onDeleteClick = null;
+  #onNotesClick = null; 
   #currentSearchQuery = '';
   #currentSortType = '';
 
-  constructor({bookModel, boardContainer, onEditClick, onDeleteClick}) {
+  constructor({bookModel, boardContainer, onEditClick, onDeleteClick, onNotesClick}) {
     this.#bookModel = bookModel;
     this.#boardContainer = boardContainer;
     this.#onEditClick = onEditClick;
     this.#onDeleteClick = onDeleteClick;
+    this.#onNotesClick = onNotesClick; 
   }
 
   init(searchQuery = '', sortType = '') {
@@ -87,20 +89,6 @@ export default class BooksBoardPresenter {
     return titles[this.#currentSortType] || 'Все книги';
   }
 
-  #renderBookList(id, title, books) {
-    const bookListComponent = new BookListComponent(title, books.length);
-    const bookListContainer = bookListComponent.getElement().querySelector('.books-container');
-    
-    render(bookListComponent, this.#boardContainer);
-
-    books.forEach((book) => {
-      const bookComponent = new BookComponent(book);
-      render(bookComponent, bookListContainer);
-      
-      bookComponent.setEditClickHandler(this.#onEditClick);
-      bookComponent.setDeleteClickHandler(this.#onDeleteClick);
-    });
-  }
 
   #renderEmptyState() {
     const emptyState = document.createElement('div');
@@ -138,5 +126,21 @@ export default class BooksBoardPresenter {
 
   #clearBoard() {
     this.#boardContainer.innerHTML = '';
+  }
+
+  #renderBookList(id, title, books) {
+    const bookListComponent = new BookListComponent(title, books.length);
+    const bookListContainer = bookListComponent.getElement().querySelector('.books-container');
+    
+    render(bookListComponent, this.#boardContainer);
+
+    books.forEach((book) => {
+      const bookComponent = new BookComponent(book);
+      render(bookComponent, bookListContainer);
+      
+      bookComponent.setEditClickHandler(this.#onEditClick);
+      bookComponent.setDeleteClickHandler(this.#onDeleteClick);
+      bookComponent.setNotesClickHandler(this.#onNotesClick); 
+    });
   }
 }
